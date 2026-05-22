@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="EYECORE HARDCORE - Distraction Chaos Reaction Training">
+    <title>EYECORE HARDCORE | Chaos Reflex Lab</title>
+
+    <style>
+        :root {
+            --bg-void: #000000;
+            --bg-chaos: #030308;
+            --border-glow: #ff0040;
+            --acid-green: #39ff14;
+            --toxic-cyan: #00f0ff;
+            --burn-amber: #ff6b00;
+            --neon-pink: #ff00aa;
+            --blood-red: #ff0a0a;
+            --electric-purple: #b300ff;
+            --glitch-offset: 3px;
+            --scanline-opacity: 0.06;
+            --font-mono: 'SF Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
+            --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --radius-sm: 2px;
+            --radius-md: 4px;
+            --radius-lg: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            font-size: 16px;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+            height: 100%;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+        body {
+            font-family: var(--font-sans);
+            background: #000000;
+            color: #ffffff;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            touch-action: manipulation;
+            animation: bodyFlicker 8s infinite;
+        }
+        @keyframes bodyFlicker {
+            0%,
+            99.5%,
+            100% {
+                background: #000000;
+            }
+            99.6%,
+            99.9% {
+                background: #ffffff;
+            }
+        }
+
+        /* ── SCANLINES OVERLAY ── */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 999;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.15) 2px,
+                    rgba(0, 0, 0, 0.15) 4px);
+            animation: scanMove 0.1s linear infinite;
+            opacity: 0.7;
+        }
+        @keyframes scanMove {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(4px);
+            }
+        }
+
+        /* ── NOISE OVERLAY ── */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 998;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            background-size: 180px 180px;
+            animation: noiseShift 0.15s steps(3) infinite;
+        }
+        @keyframes noiseShift {
+            0% {
+                transform: translate(0, 0);
+            }
+            33% {
+                transform: translate(-5px, 3px);
+            }
+            66% {
+                transform: translate(4px, -2px);
+            }
+            100% {
+                transform: translate(-1px, -1px);
+            }
+        }
+
+        /* ── FLOATING DISTRACTION PARTICLES ── */
+        .particle-field {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .distraction-particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: particleDrift var(--dur) linear infinite;
+            animation-delay: var(--delay);
+            opacity: 0;
+            pointer-events: none;
+        }
+        @keyframes particleDrift {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.9;
+            }
+            30% {
+                opacity: 0.3;
+            }
+            60% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0;
+                transform: translate(var(--dx), var(--dy)) scale(1.8);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--dx), var(--dy)) scale(0);
+            }
+        }
+
+        /* ── CORNER GLITCH BARS ── */
+        .corner-distractor {
+            position: fixed;
+            pointer-events: none;
+            z-index: 10;
+            background: var(--neon-pink);
+            opacity: 0;
+            animation: cornerFlash var(--cdur) ease-in-out infinite;
+            animation-delay: var(--cdelay);
+        }
+        .corner-distractor.top-left {
+            top: 0;
+            left: 0;
+            width: var(--cw);
+            height: 4px;
+        }
+        .corner-distractor.top-right {
+            top: 0;
+            right: 0;
+            width: var(--cw);
+            height: 4px;
+        }
+        .corner-distractor.bottom-left {
+            bottom: 0;
+            left: 0;
+            width: var(--cw);
+            height: 4px;
+        }
+        .corner-distractor.bottom-right {
+            bottom: 0;
+            right: 0;
+            width: var(--cw);
+            height: 4px;
+        }
+        .corner-distractor.vertical-left {
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: var(--ch);
+        }
+        .corner-distractor.vertical-right {
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: var(--ch);
+        }
+        @keyframes cornerFlash {
+            0%,
+            100% {
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.9;
+            }
+            30% {
+                opacity: 0;
+            }
+            45% {
+                opacity: 0.6;
+            }
+            60% {
+                opacity: 0;
+            }
+            75% {
+                opacity: 0.85;
+            }
+            90% {
+                opacity: 0;
+            }
+        }
+
+        /* ── MAIN CONTAINER ── */
+        .app-container {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            height: 100%;
+            max-width: 820px;
+            max-height: 920px;
+            display: flex;
+            flex-direction: column;
+            padding: 10px 14px;
+            padding-bottom: env(safe-area-inset-bottom, 14px);
+            gap: 8px;
+        }
+
+        /* ── HEADER ── */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 900;
+            font-size: 1.3rem;
+            letter-spacing: 0.06em;
+            color: #fff;
+            text-shadow: 0 0 30px var(--blood-red), 0 0 60px var(--blood-red), 2px 2px 0 var(--neon-pink), -2px -2px 0
+                var(--toxic-cyan);
+            animation: logoGlitch 3s infinite;
+            position: relative;
+        }
+        @keyframes logoGlitch {
+            0%,
+            90%,
+            100% {
+                transform: translate(0);
+            }
+            91% {
+                transform: translate(-3px, 2px);
+            }
+            92% {
+                transform: translate(3px, -1px);
+            }
+            93% {
+                transform: translate(0);
+            }
+            94% {
+                transform: translate(-2px, -2px);
+            }
+            95% {
+                transform: translate(0);
+            }
+        }
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 2px;
+            background: #000;
+            border: 2px solid var(--blood-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: 0 0 25px var(--blood-red), 0 0 50px var(--neon-pink), inset 0 0 15px rgba(255, 0, 0, 0.4);
+            animation: iconPulse 1.5s ease-in-out infinite, iconRotate 6s linear infinite;
+        }
+        @keyframes iconPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 25px var(--blood-red), 0 0 50px var(--neon-pink);
+            }
+            50% {
+                box-shadow: 0 0 50px var(--blood-red), 0 0 90px var(--neon-pink), 0 0 120px var(--electric-purple);
+            }
+        }
+        @keyframes iconRotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            25% {
+                transform: rotate(2deg);
+            }
+            75% {
+                transform: rotate(-2deg);
+            }
+            100% {
+                transform: rotate(0deg);
+            }
+        }
+        .header-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 2px;
+            border: 1px solid #333;
+            background: rgba(0, 0, 0, 0.8);
+            color: #888;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.08s ease;
+            position: relative;
+            text-shadow: 0 0 10px currentColor;
+        }
+        .icon-btn:hover,
+        .icon-btn:active {
+            border-color: var(--toxic-cyan);
+            color: var(--toxic-cyan);
+            box-shadow: 0 0 30px var(--toxic-cyan), inset 0 0 15px rgba(0, 240, 255, 0.2);
+            background: #000;
+            animation: btnShake 0.3s ease;
+        }
+        @keyframes btnShake {
+            0%,
+            100% {
+                transform: translate(0);
+            }
+            25% {
+                transform: translate(-2px, 1px);
+            }
+            50% {
+                transform: translate(2px, -1px);
+            }
+            75% {
+                transform: translate(-1px, -1px);
+            }
+        }
+
+        /* ── MODE SELECTOR ── */
+        .mode-selector {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            mask-image: linear-gradient(to right, black 80%, transparent 100%);
+        }
+        .mode-selector::-webkit-scrollbar {
+            display: none;
+        }
+        .mode-chip {
+            padding: 7px 14px;
+            border-radius: 2px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            white-space: nowrap;
+            border: 1px solid #333;
+            background: rgba(0, 0, 0, 0.7);
+            color: #777;
+            transition: all 0.1s ease;
+            flex-shrink: 0;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+        .mode-chip::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.03), transparent);
+            animation: chipShine 2s infinite;
+        }
+        @keyframes chipShine {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        .mode-chip.active {
+            background: #0a0000;
+            border-color: var(--blood-red);
+            color: #fff;
+            box-shadow: 0 0 25px rgba(255, 0, 40, 0.5), 0 0 50px rgba(255, 0, 170, 0.3);
+            text-shadow: 0 0 10px var(--blood-red);
+            animation: chipActiveGlitch 4s infinite;
+        }
+        @keyframes chipActiveGlitch {
+            0%,
+            97%,
+            100% {
+                transform: translate(0);
+            }
+            97.5% {
+                transform: translate(3px, 0);
+            }
+            98% {
+                transform: translate(-2px, 0);
+            }
+            98.5% {
+                transform: translate(0);
+            }
+        }
+        .mode-chip:hover {
+            border-color: var(--toxic-cyan);
+            color: #ccc;
+        }
+
+        /* ── GAME ARENA ── */
+        .game-arena {
+            flex: 1;
+            background: rgba(3, 3, 10, 0.85);
+            border-radius: var(--radius-lg);
+            border: 2px solid #1a1a2e;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: crosshair;
+            transition: border-color 0.08s ease, box-shadow 0.08s ease;
+            min-height: 260px;
+            box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 0, 0, 0.5);
+            animation: arenaBorderGlitch 7s infinite;
+        }
+        @keyframes arenaBorderGlitch {
+            0%,
+            94%,
+            100% {
+                border-color: #1a1a2e;
+            }
+            94.5% {
+                border-color: var(--neon-pink);
+            }
+            95% {
+                border-color: var(--toxic-cyan);
+            }
+            95.5% {
+                border-color: #1a1a2e;
+            }
+            96% {
+                border-color: var(--blood-red);
+            }
+            96.5% {
+                border-color: #1a1a2e;
+            }
+        }
+        .game-arena.flash-red {
+            border-color: var(--blood-red) !important;
+            box-shadow: inset 0 0 150px rgba(255, 0, 0, 0.5), 0 0 80px rgba(255, 0, 0, 0.6), 0 0 150px rgba(255, 0, 170, 0.3) !important;
+            animation: arenaShake 0.3s ease !important;
+        }
+        .game-arena.flash-green {
+            border-color: var(--acid-green) !important;
+            box-shadow: inset 0 0 120px rgba(57, 255, 20, 0.35), 0 0 60px rgba(57, 255, 20, 0.5) !important;
+        }
+        .game-arena.flash-cyan {
+            border-color: var(--toxic-cyan) !important;
+            box-shadow: inset 0 0 120px rgba(0, 240, 255, 0.35), 0 0 60px rgba(0, 240, 255, 0.5) !important;
+        }
+        @keyframes arenaShake {
+            0%,
+            100% {
+                transform: translate(0);
+            }
+            15% {
+                transform: translate(-4px, 2px);
+            }
+            30% {
+                transform: translate(4px, -3px);
+            }
+            45% {
+                transform: translate(-2px, -1px);
+            }
+            60% {
+                transform: translate(3px, 3px);
+            }
+            75% {
+                transform: translate(-1px, -2px);
+            }
+            90% {
+                transform: translate(1px, 1px);
+            }
+        }
+        .arena-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .arena-message {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-shadow: 0 0 40px currentColor, 0 0 80px currentColor, 3px 3px 0 #000;
+            transition: all 0.06s ease;
+            opacity: 0;
+            transform: translateY(8px);
+            animation: textGlitchPulse 0.2s infinite paused;
+        }
+        .arena-message.visible {
+            opacity: 1;
+            transform: translateY(0);
+            animation-play-state: running;
+        }
+        @keyframes textGlitchPulse {
+            0%,
+            100% {
+                text-shadow: 0 0 40px currentColor, 0 0 80px currentColor, 3px 3px 0 #000;
+            }
+            33% {
+                text-shadow: 0 0 40px currentColor, 0 0 80px currentColor, -2px -1px 0 #000, 4px 0 0 rgba(255, 0, 170, 0.7);
+            }
+            66% {
+                text-shadow: 0 0 40px currentColor, 0 0 80px currentColor, 1px -3px 0 #000, -3px 2px 0 rgba(0, 240, 255, 0.7);
+            }
+        }
+
+        /* ── F1 LIGHTS ── */
+        .f1-lights-container {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .f1-light {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #0a0000;
+            border: 2px solid #2a0000;
+            transition: all 0.05s ease;
+            box-shadow: 0 0 0px rgba(255, 0, 0, 0);
+            position: relative;
+        }
+        .f1-light.on {
+            background: #ff0000;
+            border-color: #ff4444;
+            box-shadow: 0 0 35px rgba(255, 0, 0, 1), 0 0 70px rgba(255, 0, 0, 0.7), 0 0 120px rgba(255, 0, 170, 0.4);
+            animation: lightGlowHard 0.25s ease-out, lightFlicker 0.08s infinite;
+        }
+        @keyframes lightGlowHard {
+            0% {
+                box-shadow: 0 0 0px rgba(255, 0, 0, 0);
+                transform: scale(1.6);
+            }
+            100% {
+                box-shadow: 0 0 35px rgba(255, 0, 0, 1), 0 0 70px rgba(255, 0, 0, 0.7);
+                transform: scale(1);
+            }
+        }
+        @keyframes lightFlicker {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+        .f1-light.all-off {
+            animation: lightsOutHard 0.12s ease-in;
+        }
+        @keyframes lightsOutHard {
+            0% {
+                background: #ff0000;
+                box-shadow: 0 0 35px rgba(255, 0, 0, 1);
+            }
+            100% {
+                background: #0a0000;
+                box-shadow: 0 0 0px rgba(255, 0, 0, 0);
+            }
+        }
+
+        /* ── MOVING TARGETS ── */
+        .moving-target {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--toxic-cyan);
+            box-shadow: 0 0 40px var(--toxic-cyan), 0 0 80px var(--toxic-cyan), 0 0 120px rgba(0, 240, 255, 0.4);
+            cursor: crosshair;
+            z-index: 4;
+            transition: none;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.75rem;
+            color: #000;
+            animation: targetHum 0.5s ease-in-out infinite;
+        }
+        @keyframes targetHum {
+            0%,
+            100% {
+                box-shadow: 0 0 40px var(--toxic-cyan), 0 0 80px var(--toxic-cyan);
+            }
+            50% {
+                box-shadow: 0 0 60px var(--toxic-cyan), 0 0 110px var(--toxic-cyan), 0 0 160px rgba(0, 240, 255, 0.6);
+            }
+        }
+        .moving-target.trap {
+            background: var(--blood-red);
+            box-shadow: 0 0 40px var(--blood-red), 0 0 80px var(--blood-red), 0 0 120px rgba(255, 0, 40, 0.5);
+            animation: trapGlow 0.3s ease-in-out infinite;
+        }
+        @keyframes trapGlow {
+            0%,
+            100% {
+                box-shadow: 0 0 40px var(--blood-red), 0 0 80px var(--blood-red);
+            }
+            50% {
+                box-shadow: 0 0 70px var(--blood-red), 0 0 130px var(--neon-pink), 0 0 180px rgba(255, 0, 170, 0.7);
+            }
+        }
+        .peripheral-target {
+            position: absolute;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--burn-amber);
+            box-shadow: 0 0 35px var(--burn-amber), 0 0 70px var(--burn-amber);
+            cursor: crosshair;
+            z-index: 4;
+            animation: targetPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), periphPulse 0.6s ease-in-out infinite;
+            pointer-events: auto;
+        }
+        @keyframes targetPop {
+            0% {
+                transform: scale(0) rotate(45deg);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+        @keyframes periphPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 35px var(--burn-amber), 0 0 70px var(--burn-amber);
+            }
+            50% {
+                box-shadow: 0 0 55px var(--burn-amber), 0 0 100px var(--burn-amber), 0 0 140px rgba(255, 107, 0, 0.5);
+            }
+        }
+        .memory-dot {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            position: absolute;
+            z-index: 4;
+            pointer-events: auto;
+            cursor: crosshair;
+            transition: all 0.08s ease;
+            box-shadow: 0 0 30px currentColor;
+            animation: memDotPulse 0.4s ease-in-out infinite;
+        }
+        @keyframes memDotPulse {
+            0%,
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+        }
+        .shape-target {
+            position: absolute;
+            z-index: 4;
+            pointer-events: auto;
+            cursor: crosshair;
+            transition: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.4rem;
+            text-shadow: 0 0 25px currentColor;
+            animation: shapeWobble 0.8s ease-in-out infinite;
+        }
+        @keyframes shapeWobble {
+            0%,
+            100% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+            25% {
+                transform: translate(-50%, -50%) rotate(3deg);
+            }
+            75% {
+                transform: translate(-50%, -50%) rotate(-3deg);
+            }
+        }
+
+        /* ── STATS BAR ── */
+        .stats-bar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+        .stat-card {
+            flex: 1;
+            min-width: 60px;
+            background: rgba(0, 0, 0, 0.75);
+            border: 1px solid #222;
+            border-radius: var(--radius-md);
+            padding: 8px 10px;
+            text-align: center;
+            transition: all 0.08s ease;
+            position: relative;
+            overflow: hidden;
+            animation: statCardFlicker 5s infinite;
+        }
+        @keyframes statCardFlicker {
+            0%,
+            98%,
+            100% {
+                border-color: #222;
+            }
+            98.5% {
+                border-color: #fff;
+            }
+            99% {
+                border-color: #222;
+            }
+        }
+        .stat-card.highlight {
+            border-color: var(--blood-red) !important;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.6), 0 0 80px rgba(255, 0, 170, 0.4) !important;
+            animation: statFlash 0.35s ease-out !important;
+            background: #0a0000 !important;
+        }
+        @keyframes statFlash {
+            0% {
+                background: #ff0000;
+                border-color: #fff;
+                transform: scale(1.05);
+            }
+            100% {
+                background: #0a0000;
+                border-color: var(--blood-red);
+                transform: scale(1);
+            }
+        }
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: #fff;
+            line-height: 1;
+            text-shadow: 0 0 20px currentColor;
+        }
+        .stat-value.best {
+            color: var(--acid-green);
+            text-shadow: 0 0 25px var(--acid-green);
+        }
+        .stat-value.avg {
+            color: var(--toxic-cyan);
+            text-shadow: 0 0 25px var(--toxic-cyan);
+        }
+        .stat-value.false {
+            color: var(--blood-red);
+            text-shadow: 0 0 25px var(--blood-red);
+            animation: falseGlitch 0.5s infinite;
+        }
+        @keyframes falseGlitch {
+            0%,
+            100% {
+                transform: translate(0);
+            }
+            20% {
+                transform: translate(-2px, 1px);
+            }
+            40% {
+                transform: translate(2px, -1px);
+            }
+            60% {
+                transform: translate(0);
+            }
+            80% {
+                transform: translate(-1px, 0);
+            }
+        }
+        .stat-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #666;
+            margin-top: 2px;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
+        }
+
+        /* ── CONTROLS ── */
+        .controls-row {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 11px 18px;
+            border-radius: 2px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            border: 1px solid #333;
+            transition: all 0.06s ease;
+            font-family: var(--font-sans);
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            color: #aaa;
+        }
+        .btn-primary {
+            background: #0a0000;
+            color: #fff;
+            border-color: var(--blood-red);
+            box-shadow: 0 0 30px rgba(255, 0, 40, 0.5), 0 0 60px rgba(255, 0, 170, 0.3);
+            text-shadow: 0 0 15px var(--blood-red);
+            animation: btnPrimaryPulse 2s ease-in-out infinite;
+        }
+        @keyframes btnPrimaryPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 30px rgba(255, 0, 40, 0.5), 0 0 60px rgba(255, 0, 170, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 50px rgba(255, 0, 40, 0.8), 0 0 100px rgba(255, 0, 170, 0.5);
+            }
+        }
+        .btn-primary:hover,
+        .btn-primary:active {
+            background: #1a0000;
+            border-color: #fff;
+            box-shadow: 0 0 60px rgba(255, 0, 0, 0.9), 0 0 120px rgba(255, 0, 170, 0.6);
+            color: #fff;
+        }
+        .btn-secondary {
+            border-color: #444;
+            color: #999;
+        }
+        .btn-secondary:hover,
+        .btn-secondary:active {
+            border-color: var(--toxic-cyan);
+            color: var(--toxic-cyan);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.4);
+        }
+        .btn-outline {
+            border-color: #333;
+            color: #777;
+            background: transparent;
+        }
+        .btn-outline:hover,
+        .btn-outline:active {
+            border-color: var(--burn-amber);
+            color: var(--burn-amber);
+            box-shadow: 0 0 25px rgba(255, 107, 0, 0.4);
+        }
+        .btn:active {
+            transform: scale(0.93);
+            transition: transform 40ms ease-out;
+        }
+        .btn:disabled {
+            opacity: 0.3;
+            pointer-events: none;
+            filter: grayscale(0.5);
+            animation: none;
+        }
+
+        /* ── MODAL ── */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.15s ease-out;
+            backdrop-filter: blur(8px);
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal {
+            background: #050510;
+            border: 2px solid #333;
+            border-radius: 4px;
+            padding: 22px;
+            width: 90%;
+            max-width: 440px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 0, 40, 0.3);
+            animation: modalSlide 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+        .modal::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            pointer-events: none;
+            animation: modalBorderGlitch 3s infinite;
+        }
+        @keyframes modalBorderGlitch {
+            0%,
+            97%,
+            100% {
+                border-color: rgba(255, 255, 255, 0.08);
+            }
+            97.5% {
+                border-color: var(--neon-pink);
+            }
+            98% {
+                border-color: var(--toxic-cyan);
+            }
+            98.5% {
+                border-color: rgba(255, 255, 255, 0.08);
+            }
+        }
+        @keyframes modalSlide {
+            from {
+                transform: translateY(40px) scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+        .modal h3 {
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+            letter-spacing: 0.08em;
+            color: #fff;
+            text-shadow: 0 0 20px var(--blood-red);
+        }
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 0;
+            border-bottom: 1px solid #1a1a1a;
+            gap: 10px;
+        }
+        .setting-row label {
+            font-size: 0.8rem;
+            color: #888;
+            letter-spacing: 0.05em;
+        }
+        .setting-row input[type="range"] {
+            width: 90px;
+            accent-color: var(--blood-red);
+        }
+        .setting-row select {
+            background: #000;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 2px;
+            padding: 5px 8px;
+            font-family: var(--font-sans);
+            cursor: pointer;
+        }
+        .toggle-switch {
+            width: 42px;
+            height: 22px;
+            border-radius: 11px;
+            background: #1a1a1a;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.1s ease;
+            flex-shrink: 0;
+            border: 1px solid #333;
+        }
+        .toggle-switch.on {
+            background: var(--blood-red);
+            border-color: var(--blood-red);
+            box-shadow: 0 0 20px rgba(255, 0, 40, 0.6);
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.1s ease;
+        }
+        .toggle-switch.on::after {
+            transform: translateX(20px);
+        }
+
+        /* ── HISTORY ── */
+        .history-list {
+            max-height: 180px;
+            overflow-y: auto;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            color: #777;
+        }
+        .history-item span {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        /* ── TOAST ── */
+        .toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000;
+            border: 1px solid var(--toxic-cyan);
+            color: var(--toxic-cyan);
+            padding: 8px 18px;
+            border-radius: 2px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            z-index: 200;
+            animation: toastIn 0.2s ease-out, toastOut 0.25s 1.5s ease-in forwards;
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.5);
+            pointer-events: none;
+            text-shadow: 0 0 15px var(--toxic-cyan);
+        }
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-25px);
+            }
+        }
+
+        /* ── FAKE POPUP DISTRACTOR ── */
+        .fake-popup {
+            position: fixed;
+            z-index: 50;
+            background: #000;
+            border: 2px solid var(--neon-pink);
+            color: #fff;
+            padding: 12px 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            border-radius: 2px;
+            pointer-events: none;
+            animation: popupAppear 2s ease-in-out forwards;
+            box-shadow: 0 0 40px rgba(255, 0, 170, 0.6);
+            text-align: center;
+        }
+        @keyframes popupAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) rotate(-10deg);
+                top: 50%;
+                left: 50%;
+            }
+            20% {
+                opacity: 1;
+                transform: scale(1.1) rotate(3deg);
+            }
+            30% {
+                transform: scale(1) rotate(0);
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.5) rotate(5deg);
+                top: var(--popY);
+                left: var(--popX);
+            }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 6px 8px;
+                gap: 5px;
+            }
+            .stat-card {
+                padding: 6px 6px;
+            }
+            .stat-value {
+                font-size: 1.1rem;
+            }
+            .btn {
+                padding: 9px 10px;
+                font-size: 0.7rem;
+            }
+            .f1-light {
+                width: 20px;
+                height: 20px;
+            }
+            .f1-lights-container {
+                gap: 7px;
+            }
+            .mode-chip {
+                padding: 5px 10px;
+                font-size: 0.65rem;
+            }
+            .logo {
+                font-size: 1rem;
+            }
+            .logo-icon {
+                width: 26px;
+                height: 26px;
+                font-size: 0.9rem;
+            }
+            .arena-message {
+                font-size: 1.1rem;
+            }
+            .game-arena {
+                min-height: 220px;
+            }
+        }
+        @media (min-width: 1200px) {
+            .app-container {
+                max-width: 880px;
+                max-height: 960px;
+            }
+            .game-arena {
+                min-height: 360px;
+            }
+            .f1-light {
+                width: 38px;
+                height: 38px;
+            }
+            .f1-lights-container {
+                gap: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SCANLINES -->
+    <div class="scanlines"></div>
+    <!-- NOISE -->
+    <div class="noise-overlay"></div>
+    <!-- DISTRACTION PARTICLES -->
+    <div class="particle-field" id="particleField"></div>
+    <!-- CORNER DISTRACTORS -->
+    <div class="corner-distractor top-left" style="--cw:120px;--cdur:2.3s;--cdelay:0s;"></div>
+    <div class="corner-distractor top-right" style="--cw:90px;--cdur:3.1s;--cdelay:0.8s;"></div>
+    <div class="corner-distractor bottom-left" style="--cw:150px;--cdur:2.7s;--cdelay:1.5s;"></div>
+    <div class="corner-distractor bottom-right" style="--cw:100px;--cdur:3.5s;--cdelay:0.3s;"></div>
+    <div class="corner-distractor vertical-left" style="--ch:80px;--cdur:2.9s;--cdelay:1.1s;"></div>
+    <div class="corner-distractor vertical-right" style="--ch:110px;--cdur:3.3s;--cdelay:2s;"></div>
+
+    <div class="app-container" id="appContainer">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo">
+                <div class="logo-icon">☠</div>
+                <span>EYECORE//HC</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="btnFullscreen" title="FULLSCREEN" aria-label="Toggle fullscreen">⛶</button>
+                <button class="icon-btn" id="btnSettings" title="SETTINGS" aria-label="Open settings">⚙</button>
+                <button class="icon-btn" id="btnStats" title="STATS" aria-label="View statistics">📊</button>
+            </div>
+        </header>
+
+        <!-- MODE SELECTOR -->
+        <div class="mode-selector" id="modeSelector">
+            <div class="mode-chip active" data-mode="f1">🏁 F1 START</div>
+            <div class="mode-chip" data-mode="brain">🧠 BRAIN</div>
+            <div class="mode-chip" data-mode="tracking">👁 TRACK</div>
+            <div class="mode-chip" data-mode="peripheral">🔭 PERIPH</div>
+            <div class="mode-chip" data-mode="memory">💾 MEM</div>
+            <div class="mode-chip" data-mode="arena">🎯 ARENA</div>
+        </div>
+
+        <!-- GAME ARENA -->
+        <div class="game-arena" id="gameArena">
+            <div class="arena-overlay" id="arenaOverlay">
+                <div class="arena-message" id="arenaMessage"></div>
+                <div class="f1-lights-container" id="f1Lights">
+                    <div class="f1-light" data-index="0"></div>
+                    <div class="f1-light" data-index="1"></div>
+                    <div class="f1-light" data-index="2"></div>
+                    <div class="f1-light" data-index="3"></div>
+                    <div class="f1-light" data-index="4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-card" id="statCurrent">
+                <div class="stat-value" id="valCurrent">--</div>
+                <div class="stat-label">CURRENT MS</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value best" id="valBest">--</div>
+                <div class="stat-label">BEST</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value avg" id="valAvg">--</div>
+                <div class="stat-label">AVERAGE</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value false" id="valFalse">0</div>
+                <div class="stat-label">FALSE START</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="valStreak" style="color:var(--burn-amber);text-shadow:0 0 25px var(--burn-amber);">0</div>
+                <div class="stat-label">STREAK</div>
+            </div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="controls-row">
+            <button class="btn btn-primary" id="btnStart">▶ INITIATE</button>
+            <button class="btn btn-secondary" id="btnStop" disabled>⏹ ABORT</button>
+            <button class="btn btn-outline" id="btnReset">↺ PURGE</button>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div class="modal-backdrop" id="settingsModal" style="display:none;">
+        <div class="modal">
+            <h3>⚙ SYSTEM CONFIG</h3>
+            <div class="setting-row">
+                <label>VOLUME</label>
+                <input type="range" id="volumeSlider" min="0" max="100" value="60">
+            </div>
+            <div class="setting-row">
+                <label>DIFFICULTY</label>
+                <select id="difficultySelect">
+                    <option value="easy">EASY</option>
+                    <option value="normal" selected>NORMAL</option>
+                    <option value="hard">HARD</option>
+                    <option value="elite">ELITE</option>
+                    <option value="insane">☠ INSANE</option>
+                </select>
+            </div>
+            <div class="setting-row">
+                <label>COLORBLIND</label>
+                <div class="toggle-switch" id="toggleColorblind"></div>
+            </div>
+            <div class="setting-row">
+                <label>VIBRATION</label>
+                <div class="toggle-switch on" id="toggleVibration"></div>
+            </div>
+            <div class="setting-row">
+                <label>CHAOS LEVEL</label>
+                <select id="chaosLevel">
+                    <option value="medium">MEDIUM</option>
+                    <option value="high" selected>HIGH</option>
+                    <option value="extreme">EXTREME</option>
+                    <option value="insane">☠ MAXIMUM</option>
+                </select>
+            </div>
+            <div style="margin-top:14px;display:flex;gap:6px;">
+                <button class="btn btn-primary" id="btnCloseSettings" style="flex:1;">CLOSE</button>
+                <button class="btn btn-outline" id="btnClearData" style="flex:1;">WIPE DATA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATS MODAL -->
+    <div class="modal-backdrop" id="statsModal" style="display:none;">
+        <div class="modal">
+            <h3>📊 PERFORMANCE LOG</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                <div class="stat-card" style="flex:1;min-width:55px;">
+                    <div class="stat-value" id="modalBest">--</div>
+                    <div class="stat-label">BEST EVER</div>
+                </div>
+                <div class="stat-card" style="flex:1;min-width:55px;">
+                    <div class="stat-value" id="modalTotal">0</div>
+                    <div class="stat-label">TOTAL</div>
+                </div>
+                <div class="stat-card" style="flex:1;min-width:55px;">
+                    <div class="stat-value" id="modalAccuracy">--</div>
+                    <div class="stat-label">ACCURACY</div>
+                </div>
+            </div>
+            <h4 style="font-size:0.7rem;color:#666;letter-spacing:0.08em;margin-bottom:6px;">RECENT LOG</h4>
+            <div class="history-list" id="historyList">
+                <div style="color:#555;text-align:center;padding:18px;">NO DATA</div>
+            </div>
+            <button class="btn btn-primary" id="btnCloseStats" style="width:100%;margin-top:10px;">CLOSE</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ═══════════════════════════════════════
+            // EYECORE HARDCORE - Chaos Reflex Lab
+            // ═══════════════════════════════════════
+
+            const $ = (sel) => document.querySelector(sel);
+            const $$ = (sel) => document.querySelectorAll(sel);
+
+            // ── DOM ──────────────────────────────
+            const gameArena = $('#gameArena');
+            const arenaOverlay = $('#arenaOverlay');
+            const arenaMessage = $('#arenaMessage');
+            const f1LightsContainer = $('#f1Lights');
+            const f1LightEls = [...$$('.f1-light')];
+            const btnStart = $('#btnStart');
+            const btnStop = $('#btnStop');
+            const btnReset = $('#btnReset');
+            const btnFullscreen = $('#btnFullscreen');
+            const btnSettings = $('#btnSettings');
+            const btnStats = $('#btnStats');
+            const valCurrent = $('#valCurrent');
+            const valBest = $('#valBest');
+            const valAvg = $('#valAvg');
+            const valFalse = $('#valFalse');
+            const valStreak = $('#valStreak');
+            const statCurrent = $('#statCurrent');
+            const modeSelector = $('#modeSelector');
+            const settingsModal = $('#settingsModal');
+            const statsModal = $('#statsModal');
+            const volumeSlider = $('#volumeSlider');
+            const difficultySelect = $('#difficultySelect');
+            const chaosLevel = $('#chaosLevel');
+            const toggleColorblind = $('#toggleColorblind');
+            const toggleVibration = $('#toggleVibration');
+            const historyList = $('#historyList');
+            const modalBest = $('#modalBest');
+            const modalTotal = $('#modalTotal');
+            const modalAccuracy = $('#modalAccuracy');
+            const particleField = $('#particleField');
+
+            // ── STATE ────────────────────────────
+            const state = {
+                currentMode: 'f1',
+                isRunning: false,
+                isReady: false,
+                reactionStart: 0,
+                currentReaction: null,
+                bestReaction: null,
+                avgReaction: null,
+                totalReactions: [],
+                falseStarts: 0,
+                streak: 0,
+                bestStreak: 0,
+                sessionHistory: [],
+                totalRuns: 0,
+                totalCorrect: 0,
+                totalIncorrect: 0,
+                settings: {
+                    volume: 60,
+                    difficulty: 'normal',
+                    colorblind: false,
+                    vibration: true,
+                    chaosLevel: 'high',
+                },
+                brainTarget: null,
+                brainActive: false,
+                trackingObj: null,
+                trackingRAF: null,
+                peripheralActive: false,
+                memorySequence: [],
+                memoryUserIndex: 0,
+                memoryShowing: false,
+                arenaTargets: [],
+                arenaActive: false,
+                _memoryZones: [],
+                _brainSpawnTime: 0,
+                _trackSpawnTime: 0,
+                _f1Timeout: null,
+                _f1AutoFail: null,
+                _brainTimeout: null,
+                _arenaWaveTimeout: null,
+                _memoryStartTime: 0,
+                chaosInterval: null,
+                popupTimeout: null,
+            };
+
+            // ── AUDIO ────────────────────────────
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            let audioCtx = null;
+
+            function getAudioCtx() {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            }
+
+            function playBeep(freq, duration, type = 'square', vol = 0.1) {
+                if (state.settings.volume === 0) return;
+                try {
+                    const ctx = getAudioCtx();
+                    const v = vol * (state.settings.volume / 100);
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                    gain.gain.setValueAtTime(v, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + duration);
+                } catch (e) {}
+            }
+
+            function playCountdownTick() { playBeep(1000, 0.08, 'square', 0.08);
+                playBeep(200, 0.06, 'sawtooth', 0.05); }
+
+            function playLightsOut() { playBeep(150, 0.4, 'sawtooth', 0.15);
+                playBeep(40, 0.6, 'sine', 0.2); }
+
+            function playSuccessSound() { playBeep(1400, 0.06, 'square', 0.06);
+                playBeep(1800, 0.08, 'square', 0.05); }
+
+            function playFailSound() { playBeep(100, 0.4, 'sawtooth', 0.14);
+                playBeep(60, 0.5, 'sine', 0.12); }
+
+            function playClickSound() { playBeep(700, 0.03, 'sine', 0.04); }
+
+            function vibrate(pattern) {
+                if (state.settings.vibration && navigator.vibrate) navigator.vibrate(pattern);
+            }
+
+            function showToast(msg) {
+                const e = document.querySelector('.toast');
+                if (e) e.remove();
+                const t = document.createElement('div');
+                t.className = 'toast';
+                t.textContent = msg;
+                document.body.appendChild(t);
+                setTimeout(() => t.remove(), 1800);
+            }
+
+            // ── ARENA FLASH ──────────────────────
+            function flashArena(color, dur = 200) {
+                const cls = color === 'red' ? 'flash-red' : color === 'green' ? 'flash-green' : 'flash-cyan';
+                gameArena.classList.add(cls);
+                setTimeout(() => gameArena.classList.remove(cls), dur);
+            }
+
+            function setArenaMessage(text, visible = true) {
+                arenaMessage.textContent = text;
+                arenaMessage.classList.toggle('visible', visible);
+            }
+
+            // ── STATS ────────────────────────────
+            function updateStatsDisplay() {
+                valCurrent.textContent = state.currentReaction !== null ? state.currentReaction + ' ms' : '--';
+                valBest.textContent = state.bestReaction !== null ? state.bestReaction + ' ms' : '--';
+                if (state.totalReactions.length > 0) {
+                    const avg = Math.round(state.totalReactions.reduce((a, b) => a + b, 0) / state.totalReactions
+                .length);
+                    valAvg.textContent = avg + ' ms';
+                    state.avgReaction = avg;
+                } else { valAvg.textContent = '--';
+                    state.avgReaction = null; }
+                valFalse.textContent = state.falseStarts;
+                valStreak.textContent = state.streak;
+                if (state.currentReaction !== null && state.currentReaction < 200) {
+                    statCurrent.classList.add('highlight');
+                    setTimeout(() => statCurrent.classList.remove('highlight'), 350);
+                }
+            }
+
+            function recordReaction(ms) {
+                state.currentReaction = ms;
+                state.totalReactions.push(ms);
+                state.totalCorrect++;
+                state.totalRuns++;
+                state.streak++;
+                if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+                if (state.bestReaction === null || ms < state.bestReaction) state.bestReaction = ms;
+                updateStatsDisplay();
+                saveStorage();
+            }
+
+            function recordFalseStart() {
+                state.falseStarts++;
+                state.totalIncorrect++;
+                state.totalRuns++;
+                state.streak = 0;
+                state.currentReaction = null;
+                updateStatsDisplay();
+                saveStorage();
+            }
+
+            function resetSessionStats() {
+                state.currentReaction = null;
+                state.totalReactions = [];
+                state.falseStarts = 0;
+                state.streak = 0;
+                state.totalCorrect = 0;
+                state.totalIncorrect = 0;
+                state.totalRuns = 0;
+                updateStatsDisplay();
+                saveStorage();
+            }
+
+            function saveStorage() {
+                try {
+                    const d = {
+                        bestReaction: state.bestReaction,
+                        bestStreak: state.bestStreak,
+                        sessionHistory: state.sessionHistory.slice(-50),
+                        totalRunsAll: state.totalRuns,
+                        totalCorrectAll: state.totalCorrect,
+                        totalIncorrectAll: state.totalIncorrect,
+                        settings: state.settings,
+                    };
+                    localStorage.setItem('eyecore_hc_data', JSON.stringify(d));
+                } catch (e) {}
+            }
+
+            function loadStorage() {
+                try {
+                    const r = localStorage.getItem('eyecore_hc_data');
+                    if (r) {
+                        const d = JSON.parse(r);
+                        state.bestReaction = d.bestReaction ?? null;
+                        state.bestStreak = d.bestStreak ?? 0;
+                        state.sessionHistory = d.sessionHistory ?? [];
+                        state.totalRuns = d.totalRunsAll ?? 0;
+                        state.totalCorrect = d.totalCorrectAll ?? 0;
+                        state.totalIncorrect = d.totalIncorrectAll ?? 0;
+                        if (d.settings) {
+                            state.settings = { ...state.settings, ...d.settings };
+                            volumeSlider.value = state.settings.volume;
+                            difficultySelect.value = state.settings.difficulty;
+                            chaosLevel.value = state.settings.chaosLevel || 'high';
+                            if (state.settings.colorblind) toggleColorblind.classList.add('on');
+                            if (!state.settings.vibration) toggleVibration.classList.remove('on');
+                        }
+                    }
+                } catch (e) {}
+                updateStatsDisplay();
+                updateModalStats();
+            }
+
+            function clearAllData() {
+                state.bestReaction = null;
+                state.bestStreak = 0;
+                state.sessionHistory = [];
+                state.totalReactions = [];
+                state.falseStarts = 0;
+                state.streak = 0;
+                state.totalRuns = 0;
+                state.totalCorrect = 0;
+                state.totalIncorrect = 0;
+                state.currentReaction = null;
+                state.avgReaction = null;
+                try { localStorage.removeItem('eyecore_hc_data'); } catch (e) {}
+                updateStatsDisplay();
+                updateModalStats();
+                showToast('ALL DATA PURGED');
+            }
+
+            function addSessionRecord(ms, mode) {
+                state.sessionHistory.unshift({ time: Date.now(), reaction: ms, mode });
+                if (state.sessionHistory.length > 50) state.sessionHistory.length = 50;
+                saveStorage();
+                updateModalStats();
+            }
+
+            function updateModalStats() {
+                modalBest.textContent = state.bestReaction !== null ? state.bestReaction + ' ms' : '--';
+                modalTotal.textContent = state.totalRuns;
+                const t = state.totalCorrect + state.totalIncorrect;
+                modalAccuracy.textContent = t > 0 ? Math.round((state.totalCorrect / t) * 100) + '%' : '--';
+                if (state.sessionHistory.length === 0) {
+                    historyList.innerHTML =
+                        '<div style="color:#555;text-align:center;padding:18px;">NO DATA</div>';
+                } else {
+                    historyList.innerHTML = state.sessionHistory.slice(0, 20).map(h => {
+                        const d = new Date(h.time);
+                        const ts = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        return `<div class="history-item"><span>${h.reaction} ms</span><span style="font-size:0.6rem;">${h.mode}</span><span style="font-size:0.55rem;opacity:0.5;">${ts}</span></div>`;
+                    }).join('');
+                }
+            }
+
+            // ── CHAOS ENGINE ─────────────────────
+            function spawnDistractionParticle() {
+                const p = document.createElement('div');
+                p.className = 'distraction-particle';
+                const size = 2 + Math.random() * 6;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.setProperty('--dx', (Math.random() - 0.5) * 300 + 'px');
+                p.style.setProperty('--dy', (Math.random() - 0.5) * 300 + 'px');
+                p.style.setProperty('--dur', (1 + Math.random() * 3) + 's');
+                p.style.setProperty('--delay', Math.random() * 2 + 's');
+                const colors = ['#ff0040', '#ff00aa', '#00f0ff', '#39ff14', '#ff6b00', '#b300ff', '#ffffff'];
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.boxShadow = `0 0 ${6+Math.random()*10}px ${p.style.background}`;
+                particleField.appendChild(p);
+                setTimeout(() => p.remove(), 4000);
+            }
+
+            function spawnFakePopup() {
+                const popup = document.createElement('div');
+                popup.className = 'fake-popup';
+                const messages = [
+                    '⚠ SYSTEM ALERT', 'ERROR 0xDEAD', 'SIGNAL LOST', '⚠ OVERRIDE',
+                    'INTRUDER DETECTED', 'FOCUS BREACH', '⚠ CRITICAL', 'NOISE INJECTION',
+                    '⚠ FAULT', 'DATA CORRUPT', 'SENSOR FAIL', '⚠ WARNING',
+                ];
+                popup.textContent = messages[Math.floor(Math.random() * messages.length)];
+                popup.style.setProperty('--popX', (10 + Math.random() * 80) + '%');
+                popup.style.setProperty('--popY', (10 + Math.random() * 80) + '%');
+                popup.style.top = (20 + Math.random() * 50) + '%';
+                popup.style.left = (20 + Math.random() * 50) + '%';
+                document.body.appendChild(popup);
+                setTimeout(() => popup.remove(), 2200);
+            }
+
+            function startChaosEngine() {
+                const level = state.settings.chaosLevel;
+                const particleRate = level === 'extreme' ? 200 : level === 'insane' ? 100 : level === 'high' ? 350 :
+                    600;
+                const popupRate = level === 'extreme' ? 3000 : level === 'insane' ? 1800 : level === 'high' ? 5000 :
+                    8000;
+                state.chaosInterval = setInterval(() => {
+                    spawnDistractionParticle();
+                    if (level === 'extreme' || level === 'insane') spawnDistractionParticle();
+                    if (level === 'insane') spawnDistractionParticle();
+                }, particleRate);
+
+                function schedulePopup() {
+                    if (!state.chaosInterval) return;
+                    spawnFakePopup();
+                    state.popupTimeout = setTimeout(schedulePopup, popupRate + Math.random() * popupRate);
+                }
+                state.popupTimeout = setTimeout(schedulePopup, popupRate);
+            }
+
+            function stopChaosEngine() {
+                clearInterval(state.chaosInterval);
+                clearTimeout(state.popupTimeout);
+                state.chaosInterval = null;
+                state.popupTimeout = null;
+                particleField.querySelectorAll('.distraction-particle').forEach(p => p.remove());
+                document.querySelectorAll('.fake-popup').forEach(p => p.remove());
+            }
+
+            function updateChaosEngine() {
+                stopChaosEngine();
+                startChaosEngine();
+            }
+
+            // ── MODE SWITCHING ───────────────────
+            function switchMode(mode) {
+                stopAllModes();
+                state.currentMode = mode;
+                $$('.mode-chip').forEach(c => c.classList.remove('active'));
+                const chip = document.querySelector(`.mode-chip[data-mode="${mode}"]`);
+                if (chip) chip.classList.add('active');
+                resetArena();
+                setArenaMessage('', false);
+                f1LightsContainer.style.display = mode === 'f1' ? 'flex' : 'none';
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                state.isRunning = false;
+                state.isReady = false;
+                updateStatsDisplay();
+            }
+
+            function resetArena() {
+                gameArena.querySelectorAll(
+                    '.moving-target,.peripheral-target,.memory-dot,.shape-target,.arena-target-trap').forEach(el => el
+                    .remove());
+                f1LightEls.forEach(l => { l.classList.remove('on', 'all-off'); });
+                gameArena.classList.remove('flash-red', 'flash-green', 'flash-cyan');
+                state.brainTarget = null;
+                state.brainActive = false;
+                state.trackingObj = null;
+                state.peripheralActive = false;
+                state.memorySequence = [];
+                state.memoryUserIndex = 0;
+                state.memoryShowing = false;
+                state.arenaTargets = [];
+                state.arenaActive = false;
+                state._memoryZones = [];
+                if (state.trackingRAF) cancelAnimationFrame(state.trackingRAF);
+                state.trackingRAF = null;
+                clearTimeout(state._f1Timeout);
+                clearTimeout(state._f1AutoFail);
+                clearTimeout(state._brainTimeout);
+                clearTimeout(state._arenaWaveTimeout);
+            }
+
+            function stopAllModes() {
+                resetArena();
+                state.isRunning = false;
+                state.isReady = false;
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                setArenaMessage('', false);
+            }
+
+            // ── F1 MODE ──────────────────────────
+            function startF1Mode() {
+                resetArena();
+                state.isRunning = true;
+                state.isReady = false;
+                state.currentReaction = null;
+                btnStart.disabled = true;
+                btnStop.disabled = false;
+                f1LightsContainer.style.display = 'flex';
+                setArenaMessage('GET READY...', true);
+                arenaMessage.style.color = '#fff';
+                gameArena.style.cursor = 'crosshair';
+                f1LightEls.forEach(l => l.classList.remove('on', 'all-off'));
+                const lightDelay = state.settings.difficulty === 'elite' ? 400 : state.settings.difficulty ===
+                    'insane' ? 300 : state.settings.difficulty === 'hard' ? 550 : 650;
+                let lightIndex = 0;
+
+                function lightNext() {
+                    if (!state.isRunning) return;
+                    if (lightIndex < 5) {
+                        f1LightEls[lightIndex].classList.add('on');
+                        playCountdownTick();
+                        vibrate(25);
+                        lightIndex++;
+                        setTimeout(lightNext, lightDelay);
+                    } else {
+                        setArenaMessage('WAIT...', true);
+                        arenaMessage.style.color = 'var(--blood-red)';
+                        const rd = state.settings.difficulty === 'insane' ? 500 + Math.random() * 2000 :
+                            state.settings.difficulty === 'elite' ? 700 + Math.random() * 2300 :
+                            state.settings.difficulty === 'hard' ? 1000 + Math.random() * 2800 :
+                            1500 + Math.random() * 3500;
+                        state._f1Timeout = setTimeout(triggerLightsOut, rd);
+                    }
+                }
+                setTimeout(lightNext, 350);
+            }
+
+            function triggerLightsOut() {
+                if (!state.isRunning) return;
+                f1LightEls.forEach(l => { l.classList.remove('on');
+                    l.classList.add('all-off'); });
+                setTimeout(() => f1LightEls.forEach(l => l.classList.remove('all-off')), 180);
+                playLightsOut();
+                vibrate(60);
+                setArenaMessage('GO!', true);
+                arenaMessage.style.color = 'var(--acid-green)';
+                flashArena('green', 250);
+                gameArena.style.cursor = 'crosshair';
+                state.reactionStart = performance.now();
+                state.isReady = true;
+                state._f1AutoFail = setTimeout(() => { if (state.isReady && state.isRunning) handleF1Miss(); }, 4000);
+            }
+
+            function handleF1Reaction() {
+                if (!state.isReady || !state.isRunning) return;
+                const rt = Math.round(performance.now() - state.reactionStart);
+                clearTimeout(state._f1AutoFail);
+                state.isReady = false;
+                state.isRunning = false;
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                gameArena.style.cursor = 'crosshair';
+                if (rt < 10) {
+                    recordFalseStart();
+                    setArenaMessage('FALSE START!', true);
+                    arenaMessage.style.color = 'var(--blood-red)';
+                    flashArena('red', 350);
+                    playFailSound();
+                    vibrate([100, 40, 100]);
+                } else {
+                    recordReaction(rt);
+                    setArenaMessage(rt + ' ms', true);
+                    arenaMessage.style.color = rt < 160 ? 'var(--acid-green)' : rt < 220 ? 'var(--toxic-cyan)' :
+                        'var(--burn-amber)';
+                    flashArena(rt < 180 ? 'green' : 'cyan', 250);
+                    playSuccessSound();
+                    vibrate(15);
+                    addSessionRecord(rt, 'F1');
+                }
+                updateStatsDisplay();
+                setTimeout(() => setArenaMessage('', false), 1400);
+                clearF1Timeouts();
+            }
+
+            function handleF1Miss() {
+                if (!state.isReady || !state.isRunning) return;
+                state.isReady = false;
+                state.isRunning = false;
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                gameArena.style.cursor = 'crosshair';
+                setArenaMessage('TOO SLOW!', true);
+                arenaMessage.style.color = 'var(--blood-red)';
+                flashArena('red', 350);
+                playFailSound();
+                vibrate([150]);
+                state.streak = 0;
+                state.totalIncorrect++;
+                state.totalRuns++;
+                updateStatsDisplay();
+                saveStorage();
+                setTimeout(() => setArenaMessage('', false), 1400);
+                clearF1Timeouts();
+            }
+
+            function clearF1Timeouts() { clearTimeout(state._f1Timeout);
+                clearTimeout(state._f1AutoFail); }
+
+            function stopF1Mode() { clearF1Timeouts();
+                state.isRunning = false;
+                state.isReady = false;
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                gameArena.style.cursor = 'crosshair';
+                setArenaMessage('', false);
+                f1LightEls.forEach(l => l.classList.remove('on', 'all-off')); }
+
+            // ── BRAIN MODE ───────────────────────
+            function startBrainMode() {
+                resetArena();
+                state.isRunning = true;
+                state.isReady = true;
+                state.brainActive = true;
+                btnStart.disabled = true;
+                btnStop.disabled = false;
+                f1LightsContainer.style.display = 'none';
+                setArenaMessage('ONLY ● CIRCLE!', true);
+                arenaMessage.style.color = 'var(--toxic-cyan)';
+                gameArena.style.cursor = 'crosshair';
+                state._brainSpawnTime = performance.now();
+                spawnBrainTarget();
+            }
+
+            function spawnBrainTarget() {
+                if (!state.brainActive || !state.isRunning) return;
+                if (state.brainTarget) state.brainTarget.remove();
+                const shapes = ['circle', 'square', 'triangle', 'diamond'];
+                const colors = state.settings.colorblind ? ['#00f0ff', '#ff6b00', '#ffffff', '#b300ff'] : ['#00f0ff',
+                    '#ff4444', '#ff6b00', '#b300ff'
+                ];
+                const isCorrect = Math.random() < 0.4;
+                const shapeType = isCorrect ? 'circle' : shapes[Math.floor(Math.random() * 3) + 1];
+                const color = isCorrect ? colors[0] : colors[Math.floor(Math.random() * 3) + 1];
+                const el = document.createElement('div');
+                el.className = 'shape-target';
+                el.dataset.correct = isCorrect ? 'true' : 'false';
+                el.style.width = '50px';
+                el.style.height = '50px';
+                el.style.left = (12 + Math.random() * 76) + '%';
+                el.style.top = (12 + Math.random() * 76) + '%';
+                el.style.color = color;
+                el.style.textShadow = `0 0 30px ${color}, 0 0 60px ${color}`;
+                el.style.fontSize = '2rem';
+                el.style.pointerEvents = 'auto';
+                el.style.cursor = 'crosshair';
+                el.textContent = shapeType === 'circle' ? '●' : shapeType === 'square' ? '■' : shapeType ===
+                    'triangle' ? '▲' : '◆';
+                el.addEventListener('pointerdown', (e) => { e.stopPropagation();
+                    handleBrainClick(el, isCorrect); });
+                gameArena.appendChild(el);
+                state.brainTarget = el;
+                state._brainSpawnTime = performance.now();
+                const timeout = state.settings.difficulty === 'insane' ? 300 : state.settings.difficulty === 'elite' ?
+                    400 : state.settings.difficulty === 'hard' ? 550 : 800;
+                state._brainTimeout = setTimeout(() => {
+                    if (el.parentNode && state.brainActive) { el.remove();
+                        state.brainTarget = null;
+                        spawnBrainTarget(); }
+                }, timeout);
+            }
+
+            function handleBrainClick(el, isCorrect) {
+                if (!state.brainActive || !state.isRunning) return;
+                clearTimeout(state._brainTimeout);
+                const rt = Math.round(performance.now() - state._brainSpawnTime);
+                if (isCorrect) {
+                    recordReaction(rt);
+                    setArenaMessage('✓ ' + rt + ' ms', true);
+                    arenaMessage.style.color = 'var(--acid-green)';
+                    flashArena('green', 180);
+                    playSuccessSound();
+                    vibrate(12);
+                    addSessionRecord(rt, 'Brain');
+                } else {
+                    recordFalseStart();
+                    setArenaMessage('✗ WRONG!', true);
+                    arenaMessage.style.color = 'var(--blood-red)';
+                    flashArena('red', 280);
+                    playFailSound();
+                    vibrate([70, 40, 70]);
+                }
+                el.remove();
+                state.brainTarget = null;
+                updateStatsDisplay();
+                setTimeout(() => setArenaMessage('ONLY ● CIRCLE!', true), 700);
+                if (state.brainActive && state.isRunning) {
+                    const nd = state.settings.difficulty === 'insane' ? 150 : state.settings.difficulty === 'elite' ?
+                        250 : state.settings.difficulty === 'hard' ? 350 : 500;
+                    setTimeout(spawnBrainTarget, nd);
+                }
+            }
+
+            function stopBrainMode() {
+                clearTimeout(state._brainTimeout);
+                state.brainActive = false;
+                state.isRunning = false;
+                state.isReady = false;
+                if (state.brainTarget) state.brainTarget.remove();
+                state.brainTarget = null;
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                setArenaMessage('', false);
+            }
+
+            // ── TRACKING MODE ────────────────────
+            function startTrackingMode() {
+                resetArena();
+                state.isRunning = true;
+                state.isReady = true;
+                btnStart.disabled = true;
+                btnStop.disabled = false;
+                f1LightsContainer.style.display = 'none';
+                setArenaMessage('FOLLOW IT', true);
+                arenaMessage.style.color = 'var(--toxic-cyan)';
+                gameArena.style.cursor = 'crosshair';
+                spawnTrackingTarget();
+            }
+
+            function spawnTrackingTarget() {
+                if (!state.isRunning || state.currentMode !== 'tracking') return;
+                const el = document.createElement('div');
+                el.className = 'moving-target';
+                el.style.left = '20%';
+                el.style.top = '50%';
+                el.style.transform = 'translate(-50%, -50%)';
+                el.textContent = '☠';
+                gameArena.appendChild(el);
+                state.trackingObj = { el, x: 20, y: 50, vx: 0, vy: 0, spawnTime: performance.now() };
+                state._trackSpawnTime = performance.now();
+                randomizeTrackingVelocity();
+                el.addEventListener('pointerdown', (e) => { e.stopPropagation();
+                    handleTrackingClick(); });
+                animateTracking();
+            }
+
+            function randomizeTrackingVelocity() {
+                if (!state.trackingObj) return;
+                const speed = state.settings.difficulty === 'insane' ? 5 : state.settings.difficulty === 'elite' ? 3.5 :
+                    state.settings.difficulty === 'hard' ? 2.5 : 1.8;
+                const angle = Math.random() * Math.PI * 2;
+                state.trackingObj.vx = Math.cos(angle) * speed;
+                state.trackingObj.vy = Math.sin(angle) * speed;
+            }
+
+            function animateTracking() {
+                if (!state.trackingObj || !state.isRunning) return;
+                const obj = state.trackingObj;
+                const ar = gameArena.getBoundingClientRect();
+                const mx = ar.width - 50;
+                const my = ar.height - 50;
+                obj.x += obj.vx;
+                obj.y += obj.vy;
+                if (obj.x <= 0 || obj.x >= mx) { obj.vx *= -1;
+                    obj.x = Math.max(0, Math.min(mx, obj.x)); }
+                if (obj.y <= 0 || obj.y >= my) { obj.vy *= -1;
+                    obj.y = Math.max(0, Math.min(my, obj.y)); }
+                obj.el.style.left = obj.x + 'px';
+                obj.el.style.top = obj.y + 'px';
+                if (Math.random() < 0.012) randomizeTrackingVelocity();
+                state.trackingRAF = requestAnimationFrame(animateTracking);
+            }
+
+            function handleTrackingClick() {
+                if (!state.trackingObj || !state.isRunning) return;
+                const rt = Math.round(performance.now() - state._trackSpawnTime);
+                recordReaction(rt);
+                setArenaMessage('✓ ' + rt + ' ms', true);
+                arenaMessage.style.color = 'var(--acid-green)';
+                flashArena('green', 180);
+                playSuccessSound();
+                vibrate(12);
+                addSessionRecord(rt, 'Tracking');
+                updateStatsDisplay();
+                if (state.trackingObj && state.trackingObj.el) state.trackingObj.el.remove();
+                state.trackingObj = null;
+                setTimeout(() => {
+                    setArenaMessage('FOLLOW IT', true);
+                    if (state.isRunning && state.currentMode === 'tracking') spawnTrackingTarget();
+                }, 350);
+            }
+
+            function stopTrackingMode() {
+                if (state.trackingRAF) cancelAnimationFrame(state.trackingRAF);
+                state.trackingRAF = null;
+                if (state.trackingObj && state.trackingObj.el) state.trackingObj.el.remove();
+                state.trackingObj = null;
+                state.isRunning = false;
+                state.isReady = false;
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                setArenaMessage('', false);
+            }
+
+            // ── PERIPHERAL MODE ──────────────────
+            function startPeripheralMode() {
+                resetArena();
+                state.isRunning = true;
+                state.peripheralActive = true;
+                btnStart.disabled = true;
+                btnStop.disabled = false;
+                f1LightsContainer.style.display = 'none';
+                setArenaMessage('WATCH EDGES', true);
+                arenaMessage.style.color = 'var(--burn-amber)';
+                gameArena.style.cursor = 'crosshair';
+                spawnPeripheralTarget();
+            }
+
+            function spawnPeripheralTarget() {
+                if (!state.peripheralActive || !state.isRunning) return;
+                const ar = gameArena.getBoundingClientRect();
+                const m = 6;
+                const edge = Math.floor(Math.random() * 4);
+                let x, y;
+                switch (edge) {
+                    case 0:
+                        x = m + Math.random() * (ar.width - m * 2);
+                        y = m;
+                        break;
+                    case 1:
+                        x = ar.width - m;
+                        y = m + Math.random() * (ar.height - m * 2);
+                        break;
+                    case 2:
+                        x = m + Math.random() * (ar.width - m * 2);
+                        y = ar.height - m;
+                        break;
+                    case 3:
+                        x = m;
+                        y = m + Math.random() * (ar.height - m * 2);
+                        break;
+                }
+                const el = document.createElement('div');
+                el.className = 'peripheral-target';
+                el.style.left = x + 'px';
+                el.style.top = y + 'px';
+                el.style.transform = 'translate(-50%, -50%)';
+                el.style.pointerEvents = 'auto';
+                el.style.cursor = 'crosshair';
+                const st = performance.now();
+                el.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                    const rt = Math.round(performance.now() - st);
+                    recordReaction(rt);
+                    setArenaMessage('✓ ' + rt + ' ms', true);
+                    arenaMessage.style.color = 'var(--acid-green)';
+                    flashArena('green', 180);
+                    playSuccessSound();
+                    vibrate(10);
+                    addSessionRecord(rt, 'Peripheral');
+                    updateStatsDisplay();
+                    el.remove();
+                    setTimeout(() => setArenaMessage('WATCH EDGES', true), 500);
+                    if (state.peripheralActive && state.isRunning) setTimeout(spawnPeripheralTarget, 250 + Math
+                    .random() * 600);
+                });
+                gameArena.appendChild(el);
+                const timeout = state.settings.difficulty === 'insane' ? 450 : state.settings.difficulty === 'elite' ?
+                    550 : 800;
+                setTimeout(() => {
+                    if (el.parentNode && state.peripheralActive) {
+                        el.remove();
+                        state.streak = 0;
+                        state.totalIncorrect++;
+                        state.totalRuns++;
+                        updateStatsDisplay();
+                        saveStorage();
+                        if (state.peripheralActive && state.isRunning) spawnPeripheralTarget();
+                    }
+                }, timeout);
+            }
+
+            function stopPeripheralMode() {
+                state.peripheralActive = false;
+                state.isRunning = false;
+                state.isReady = false;
+                gameArena.querySelectorAll('.peripheral-target').forEach(el => el.remove());
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                setArenaMessage('', false);
+            }
+
+            // ── MEMORY MODE ──────────────────────
+            function startMemoryMode() {
+                resetArena();
+                state.isRunning = true;
+                state.memoryShowing = true;
+                state.memorySequence = [];
+                state.memoryUserIndex = 0;
+                state._memoryZones = [];
+                btnStart.disabled = true;
+                btnStop.disabled = false;
+                f1LightsContainer.style.display = 'none';
+                setArenaMessage('WATCH SEQ...', true);
+                arenaMessage.style.color = 'var(--electric-purple)';
+                gameArena.style.cursor = 'crosshair';
+                generateMemorySequence();
+            }
+
+            function generateMemorySequence() {
+                const len = state.settings.difficulty === 'insane' ? 7 : state.settings.difficulty === 'elite' ? 6 :
+                    state.settings.difficulty === 'hard' ? 5 : 4;
+                const positions = [];
+                for (let i = 0; i < len; i++) {
+                    positions.push({
+                        x: 12 + Math.random() * 76,
+                        y: 12 + Math.random() * 76,
+                        color: ['#00f0ff', '#ff6b00', '#b300ff', '#39ff14', '#ff0040', '#ffffff', '#ff00aa'][i %
+                            7],
+                    });
+                }
+                state.memorySequence = positions;
+                state.memoryUserIndex = 0;
+                showMemorySequence(positions, 0);
+            }
+
+            function showMemorySequence(positions, index) {
+                if (index >= positions.length) {
+                    state.memoryShowing = false;
+                    state._memoryStartTime = performance.now();
+                    setArenaMessage('REPEAT IT!', true);
+                    arenaMessage.style.color = 'var(--toxic-cyan)';
+                    gameArena.style.cursor = 'crosshair';
+                    placeMemoryClickZones();
+                    return;
+                }
+                const pos = positions[index];
+                const dot = document.createElement('div');
+                dot.className = 'memory-dot';
+                dot.style.left = pos.x + '%';
+                dot.style.top = pos.y + '%';
+                dot.style.transform = 'translate(-50%, -50%)';
+                dot.style.background = pos.color;
+                dot.style.boxShadow = `0 0 40px ${pos.color}, 0 0 80px ${pos.color}`;
+                dot.style.pointerEvents = 'none';
+                gameArena.appendChild(dot);
+                playBeep(500 + index * 130, 0.12, 'sine', 0.06);
+                setTimeout(() => { dot.style.opacity = '0';
+                    dot.style.transform = 'translate(-50%, -50%) scale(2)';
+                    setTimeout(() => dot.remove(), 180); }, 300);
+                setTimeout(() => showMemorySequence(positions, index + 1), 450);
+            }
+
+            function placeMemoryClickZones() {
+                state._memoryZones = [];
+                state.memorySequence.forEach((pos, i) => {
+                    const zone = document.createElement('div');
+                    zone.className = 'memory-dot';
+                    zone.style.left = pos.x + '%';
+                    zone.style.top = pos.y + '%';
+                    zone.style.transform = 'translate(-50%, -50%)';
+                    zone.style.background = 'rgba(255,255,255,0.06)';
+                    zone.style.border = '2px dashed rgba(255,255,255,0.2)';
+                    zone.style.boxShadow = 'none';
+                    zone.style.pointerEvents = 'auto';
+                    zone.style.cursor = 'crosshair';
+                    zone.dataset.memIndex = i;
+                    zone.addEventListener('pointerdown', (e) => { e.stopPropagation();
+                        handleMemoryClick(parseInt(zone.dataset.memIndex), zone); });
+                    gameArena.appendChild(zone);
+                    state._memoryZones.push(zone);
+                });
+            }
+
+            function handleMemoryClick(index, zone) {
+                if (state.memoryShowing || !state.isRunning) return;
+                if (index === state.memoryUserIndex) {
+                    state.memoryUserIndex++;
+                    zone.style.background = 'rgba(57,255,20,0.5)';
+                    zone.style.border = '2px solid var(--acid-green)';
+                    zone.style.boxShadow = '0 0 30px rgba(57,255,20,0.8)';
+                    playBeep(800 + index * 100, 0.08, 'sine', 0.05);
+                    if (state.memoryUserIndex >= state.memorySequence.length) {
+                        const rt = Math.round(performance.now() - state._memoryStartTime);
+                        recordReaction(rt);
+                        setArenaMessage('✓ PERFECT ' + rt + ' ms', true);
+                        arenaMessage.style.color = 'var(--acid-green)';
+                        flashArena('green', 280);
+                        playSuccessSound();
+                        vibrate(18);
+                        addSessionRecord(rt, 'Memory');
+                        updateStatsDisplay();
+                        cleanupMemoryZones();
+                        state.isRunning = false;
+                        btnStart.disabled = false;
+                        btnStop.disabled = true;
+                        setTimeout(() => setArenaMessage('', false), 1400);
+                    }
+                } else {
+                    setArenaMessage('✗ WRONG ORDER', true);
+                    arenaMessage.style.color = 'var(--blood-red)';
+                    flashArena('red', 280);
+                    playFailSound();
+                    vibrate([100]);
+                    recordFalseStart();
+                    updateStatsDisplay();
+                    cleanupMemoryZones();
+                    state.isRunning = false;
+                    btnStart.disabled = false;
+                    btnStop.disabled = true;
+                    setTimeout(() => setArenaMessage('', false), 1100);
+                }
+            }
+
+            function cleanupMemoryZones() {
+                state._memoryZones.forEach(z => z.remove());
+                state._memoryZones = [];
+                gameArena.querySelectorAll('.memory-dot').forEach(el => {
+                    if (el.style.background.includes('rgba') || el.style.border.includes('dashed')) el.remove();
+                });
+            }
+
+            function stopMemoryMode() {
+                state.memoryShowing = false;
+                state.isRunning = false;
+                state.isReady = false;
+                cleanupMemoryZones();
+                gameArena.querySelectorAll('.memory-dot').forEach(el => el.remove());
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                setArenaMessage('', false);
+            }
+
+            // ── ARENA MODE ───────────────────────
+            function startArenaMode() {
+                resetArena();
+                state.isRunning = true;
+                state.arenaActive = true;
+                state.arenaTargets = [];
+                btnStart.disabled = true;
+                btnStop.disabled = false;
+                f1LightsContainer.style.display = 'none';
+                setArenaMessage('GREEN ✓ / RED ✗', true);
+                arenaMessage.style.color = 'var(--toxic-cyan)';
+                gameArena.style.cursor = 'crosshair';
+                spawnArenaWave();
+            }
+
+            function spawnArenaWave() {
+                if (!state.arenaActive || !state.isRunning) return;
+                const count = state.settings.difficulty === 'insane' ? 8 : state.settings.difficulty === 'elite' ? 6 :
+                    state.settings.difficulty === 'hard' ? 5 : 4;
+                const goodCount = Math.ceil(count * 0.45);
+                for (let i = 0; i < count; i++) {
+                    const isGood = i < goodCount;
+                    const el = document.createElement('div');
+                    el.className = isGood ? 'moving-target' : 'moving-target trap';
+                    el.style.left = (6 + Math.random() * 88) + '%';
+                    el.style.top = (6 + Math.random() * 88) + '%';
+                    el.style.transform = 'translate(-50%, -50%)';
+                    el.style.width = '42px';
+                    el.style.height = '42px';
+                    el.style.pointerEvents = 'auto';
+                    el.style.cursor = 'crosshair';
+                    el.textContent = isGood ? '✓' : '✗';
+                    el.dataset.good = isGood ? 'true' : 'false';
+                    const st = performance.now();
+                    el.addEventListener('pointerdown', (e) => { e.stopPropagation();
+                        handleArenaClick(el, isGood, st); });
+                    gameArena.appendChild(el);
+                    state.arenaTargets.push({ el, isGood, spawnTime: st });
+                }
+                const wt = state.settings.difficulty === 'insane' ? 1000 : state.settings.difficulty === 'elite' ? 1300 :
+                    state.settings.difficulty === 'hard' ? 1800 : 2200;
+                state._arenaWaveTimeout = setTimeout(() => {
+                    clearArenaWave();
+                    if (state.arenaActive && state.isRunning) spawnArenaWave();
+                }, wt);
+            }
+
+            function handleArenaClick(el, isGood, st) {
+                if (!state.arenaActive || !state.isRunning) return;
+                const rt = Math.round(performance.now() - st);
+                if (isGood) {
+                    recordReaction(rt);
+                    flashArena('green', 140);
+                    playSuccessSound();
+                    vibrate(8);
+                    addSessionRecord(rt, 'Arena');
+                } else {
+                    recordFalseStart();
+                    flashArena('red', 240);
+                    playFailSound();
+                    vibrate([50, 30, 50]);
+                    setArenaMessage('✗ TRAP!', true);
+                    arenaMessage.style.color = 'var(--blood-red)';
+                    setTimeout(() => setArenaMessage('GREEN ✓ / RED ✗', true), 500);
+                }
+                el.style.transform = 'translate(-50%, -50%) scale(0)';
+                el.style.opacity = '0';
+                el.style.transition = 'all 0.18s ease-out';
+                el.style.pointerEvents = 'none';
+                setTimeout(() => el.remove(), 220);
+                state.arenaTargets = state.arenaTargets.filter(t => t.el !== el);
+                updateStatsDisplay();
+                if (state.arenaTargets.filter(t => t.isGood).length === 0 && state.arenaActive) {
+                    clearTimeout(state._arenaWaveTimeout);
+                    clearArenaWave(false);
+                    setTimeout(() => { if (state.arenaActive && state.isRunning) spawnArenaWave(); }, 350);
+                }
+            }
+
+            function clearArenaWave(removeAll = true) {
+                state.arenaTargets.forEach(t => {
+                    if (removeAll || t.el.parentNode) {
+                        t.el.style.transform = 'translate(-50%, -50%) scale(0)';
+                        t.el.style.opacity = '0';
+                        t.el.style.transition = 'all 0.25s ease-out';
+                        t.el.style.pointerEvents = 'none';
+                        setTimeout(() => t.el.remove(), 280);
+                    }
+                });
+                state.arenaTargets = [];
+            }
+
+            function stopArenaMode() {
+                clearTimeout(state._arenaWaveTimeout);
+                state.arenaActive = false;
+                state.isRunning = false;
+                state.isReady = false;
+                clearArenaWave(true);
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                setArenaMessage('', false);
+            }
+
+            // ── UNIFIED START/STOP ───────────────
+            function startCurrentMode() {
+                if (state.isRunning) return;
+                playClickSound();
+                switch (state.currentMode) {
+                    case 'f1':
+                        startF1Mode();
+                        break;
+                    case 'brain':
+                        startBrainMode();
+                        break;
+                    case 'tracking':
+                        startTrackingMode();
+                        break;
+                    case 'peripheral':
+                        startPeripheralMode();
+                        break;
+                    case 'memory':
+                        startMemoryMode();
+                        break;
+                    case 'arena':
+                        startArenaMode();
+                        break;
+                }
+            }
+
+            function stopCurrentMode() {
+                playClickSound();
+                switch (state.currentMode) {
+                    case 'f1':
+                        stopF1Mode();
+                        break;
+                    case 'brain':
+                        stopBrainMode();
+                        break;
+                    case 'tracking':
+                        stopTrackingMode();
+                        break;
+                    case 'peripheral':
+                        stopPeripheralMode();
+                        break;
+                    case 'memory':
+                        stopMemoryMode();
+                        break;
+                    case 'arena':
+                        stopArenaMode();
+                        break;
+                }
+                state.isRunning = false;
+                state.isReady = false;
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                updateStatsDisplay();
+            }
+
+            // ── EVENTS ───────────────────────────
+            gameArena.addEventListener('pointerdown', (e) => {
+                if (e.target === gameArena || e.target === arenaOverlay || e.target === arenaMessage || e.target
+                    .closest('#f1Lights')) {
+                    if (state.currentMode === 'f1' && state.isReady) handleF1Reaction();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' || e.code === 'KeyJ') {
+                    e.preventDefault();
+                    if (state.currentMode === 'f1' && state.isReady && state.isRunning) handleF1Reaction();
+                    else if (!state.isRunning) startCurrentMode();
+                } else if (e.code === 'Escape') stopCurrentMode();
+                else if (e.code === 'KeyF') toggleFullscreen();
+            });
+
+            btnStart.addEventListener('click', startCurrentMode);
+            btnStop.addEventListener('click', stopCurrentMode);
+            btnReset.addEventListener('click', () => { playClickSound();
+                stopAllModes();
+                resetSessionStats();
+                showToast('SESSION PURGED'); });
+
+            modeSelector.addEventListener('click', (e) => {
+                const chip = e.target.closest('.mode-chip');
+                if (chip) { playClickSound();
+                    switchMode(chip.dataset.mode); }
+            });
+
+            function toggleFullscreen() {
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    const el = document.documentElement;
+                    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+                    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+                    btnFullscreen.classList.add('active');
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen();
+                    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                    btnFullscreen.classList.remove('active');
+                }
+                playClickSound();
+            }
+            btnFullscreen.addEventListener('click', toggleFullscreen);
+
+            btnSettings.addEventListener('click', () => { playClickSound();
+                settingsModal.style.display = 'flex'; });
+            $('#btnCloseSettings').addEventListener('click', () => { playClickSound();
+                settingsModal.style.display = 'none'; });
+            settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.style.display =
+                    'none'; });
+            volumeSlider.addEventListener('input', () => { state.settings.volume = parseInt(volumeSlider.value);
+                saveStorage(); });
+            difficultySelect.addEventListener('change', () => { state.settings.difficulty = difficultySelect.value;
+                saveStorage(); });
+            chaosLevel.addEventListener('change', () => { state.settings.chaosLevel = chaosLevel.value;
+                saveStorage();
+                updateChaosEngine();
+                showToast('CHAOS: ' + chaosLevel.value.toUpperCase()); });
+            toggleColorblind.addEventListener('click', () => { toggleColorblind.classList.toggle('on');
+                state.settings.colorblind = toggleColorblind.classList.contains('on');
+                saveStorage();
+                playClickSound(); });
+            toggleVibration.addEventListener('click', () => { toggleVibration.classList.toggle('on');
+                state.settings.vibration = toggleVibration.classList.contains('on');
+                saveStorage();
+                playClickSound(); });
+            $('#btnClearData').addEventListener('click', () => { playClickSound();
+                clearAllData();
+                settingsModal.style.display = 'none'; });
+
+            btnStats.addEventListener('click', () => { playClickSound();
+                updateModalStats();
+                statsModal.style.display = 'flex'; });
+            $('#btnCloseStats').addEventListener('click', () => { playClickSound();
+                statsModal.style.display = 'none'; });
+            statsModal.addEventListener('click', (e) => { if (e.target === statsModal) statsModal.style.display = 'none'; });
+
+            // ── INIT ────────────────────────────
+            function init() {
+                loadStorage();
+                updateStatsDisplay();
+                updateModalStats();
+                f1LightsContainer.style.display = 'flex';
+                setArenaMessage('PRESS INITIATE', true);
+                arenaMessage.style.color = '#888';
+                volumeSlider.value = state.settings.volume;
+                difficultySelect.value = state.settings.difficulty;
+                chaosLevel.value = state.settings.chaosLevel || 'high';
+                if (state.settings.colorblind) toggleColorblind.classList.add('on');
+                if (!state.settings.vibration) toggleVibration.classList.remove('on');
+                startChaosEngine();
+                console.log('%c☠ EYECORE HARDCORE %cCHAOS REFLEX LAB',
+                    'color:#ff0040;font-size:1.3em;font-weight:900;text-shadow:0 0 20px red;',
+                    'color:#ff00aa;');
+                console.log('%cDISTRACTION LEVEL: ' + (state.settings.chaosLevel || 'high').toUpperCase(),
+                    'color:#ff6b00;');
+            }
+
+            init();
+
+            window.EYECORE = { state, startCurrentMode, stopCurrentMode, switchMode, resetSessionStats,
+            clearAllData };
+        })();
+    </script>
+</body>
+</html>
